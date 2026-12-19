@@ -1,12 +1,36 @@
-# Odoo Portfolio
+# Odoo Service Requests
 
-Odoo 19 Community local para construir los ejemplos del portafolio de Upwork.
-Separado por completo del código del trabajo: aquí no se copia nada de él.
+A custom **Odoo 19** module for a field-service team: requests move from intake to
+delivery, customers follow them from a self-service portal, and every change is
+recorded in a read-only audit log.
 
-## Capturas
+Built as a portfolio project. The company, customers and data are invented
+(Brightline Field Services).
 
-Empresa y clientes inventados (Brightline Field Services). Se regeneran con
-`.\scripts\screenshots.ps1`: base limpia + un día de actividad simulada + 9 capturas.
+## What it shows
+
+**Customer portal** — `/my/requests`
+- Customers see only their own company's requests (record rule), with sorting and filters
+- Detail page with progress, work items, files, a downloadable PDF and a message thread
+- New-request form with validation and up to 5 attachments of 10 MB each
+- Portal users are read-only: requests are created on the server, and the customer
+  always comes from the logged-in user, never from the form
+
+**Branded PDF report** — QWeb + wkhtmltopdf
+- Company header, customer block, work items with hours, progress bar, signature lines
+- Table-based layout (wkhtmltopdf has no flexbox) and CSS scoped to this report
+
+**Role-based access and audit trail**
+- *Technician*: works on own and unassigned requests ("Assign to Me")
+- *Manager*: sees everything, reassigns, cancels, reopens, deletes, reads the audit log
+- Every restriction is enforced twice: hidden in the UI **and** checked again on the
+  server, so RPC calls cannot bypass it
+- `service.request.audit` records creation, field changes, assignments, status
+  changes, work items and deletions with readable old/new values; nobody can edit
+  it, and entries survive the deletion of the request
+- `scripts/check_permissions.py` runs 13 server-side permission checks
+
+## Screenshots
 
 | | |
 |---|---|
@@ -16,73 +40,61 @@ Empresa y clientes inventados (Brightline Field Services). Se regeneran con
 | ![Portal list](docs/screenshots/07-portal-list.png) | ![Portal detail](docs/screenshots/08-portal-detail.png) |
 | ![Portal new request](docs/screenshots/09-portal-new-request.png) | |
 
-## Arrancar
+Sample PDFs: [SR-0001](docs/SR-0001.pdf), [SR-0003](docs/SR-0003.pdf)
 
-1. Abrir Docker Desktop y esperar a que diga "Engine running".
-2. En esta carpeta:
-   ```
-   docker compose up -d
-   ```
-3. Abrir http://localhost:8069
+## Run it locally
 
-La base `portfolio` ya existe, con datos demo y el módulo instalado.
-Usuario local: `admin` / contraseña `admin` (solo vive en esta computadora;
-si algún día la expones a internet, cámbiala primero).
+Requires Docker. The helper scripts are PowerShell (Windows).
 
-Usuarios de prueba:
+```
+docker compose up -d
+.\scripts\reset_db.ps1
+```
 
-| Login / contraseña | Perfil | Qué ve |
+Open http://localhost:8069. The demo users only exist in your local database:
+
+| Login / password | Role | Sees |
 |---|---|---|
-| `admin` / `admin` | Manager | Todo, Cancel/Reopen, borrar, Audit Log |
-| `demo` / `demo` (Marc Demo) | Technician | Sus solicitudes y las libres; "Assign to Me" |
-| `portal` / `portal` (Joel Willis) | Cliente del portal | http://localhost:8069/my/requests |
+| `admin` / `admin` | Manager | Everything, Cancel/Reopen, delete, Audit Log |
+| `demo` / `demo` | Technician | Own and unassigned requests |
+| `portal` / `portal` | Portal customer | http://localhost:8069/my/requests |
 
-Probar los permisos contra el servidor (13 casos, deshace todo al terminar):
-```
-Get-Content scripts\check_permissions.py -Raw | docker compose exec -T odoo odoo shell -d portfolio --no-http --db_host=db --db_user=odoo --db_password=odoo
-```
-
-Recrear la base desde cero (borra todo lo que tenga): `.\scripts\reset_db.ps1`
-
-Para un módulo nuevo: activar el modo desarrollador
-(http://localhost:8069/odoo?debug=1) → Apps → **Update Apps List**.
-
-## Día a día
-
-| Acción | Comando |
+| Task | Command |
 |---|---|
-| Parar | `docker compose down` |
-| Ver logs | `docker compose logs -f odoo` |
-| Actualizar el módulo tras cambiar campos | `docker compose exec odoo odoo -u service_request -d portfolio --stop-after-init --db_host=db --db_user=odoo --db_password=odoo` y luego `docker compose restart odoo` |
-| Borrar todo y empezar de cero | `docker compose down -v` |
+| Recreate the database with demo data | `.\scripts\reset_db.ps1` |
+| Run the permission checks | `Get-Content scripts\check_permissions.py -Raw \| docker compose exec -T odoo odoo shell -d portfolio --no-http --db_host=db --db_user=odoo --db_password=odoo` |
+| Render a PDF to `docs/` | `.\scripts\render_pdf.ps1 SR/0001` |
+| Retake all screenshots | `.\scripts\screenshots.ps1` (Node 22+ and Chrome; headless, temporary profile) |
+| Follow the logs | `docker compose logs -f odoo` |
+| Stop / wipe everything | `docker compose down` / `docker compose down -v` |
 
-Python y vistas se recargan solos al guardar (`--dev=reload,xml`).
+Python and views reload on save (`--dev=reload,xml`).
 
-**Ver el PDF sin abrir el navegador:** `.\scripts\render_pdf.ps1 SR/0001`
-actualiza el módulo, reinicia Odoo y deja el PDF en `docs\SR-0001.pdf`.
+## Odoo 19 notes learned along the way
 
-**Trampas conocidas:**
-- Tras actualizar el módulo desde la terminal hay que reiniciar Odoo
-  (`docker compose restart odoo`): el servidor en marcha no ve los campos nuevos.
-- Si el navegador dice `"service.request"."x" field is undefined` con el servidor
-  ya reiniciado, es la caché de Odoo 19 en el navegador: borrar los datos del sitio
-  localhost:8069 (o abrir en incógnito).
-- Una base creada por terminal guarda `web.base.url` con el puerto de ese comando y
-  el PDF sale sin estilos. `reset_db.ps1` ya fija `report.url = http://localhost:8069`.
-- El chatter del portal vive en un shadow DOM y carga tarde: en pruebas automáticas
-  no se encuentra con selectores normales.
-- Tras recrear la base, el primer login da 400 (cookie de la base vieja): repetirlo.
+- After upgrading the module from the command line, restart the server: the running
+  process does not see new fields until it does.
+- `"model"."field" field is undefined` in the browser after a restart is Odoo 19's
+  client-side cache (IndexedDB): clear the site data or use a private window.
+- A database created from the CLI stores `web.base.url` with that command's port, and
+  PDFs render without styles. `reset_db.ps1` sets `report.url` to fix it.
+- `t-out` with a falsy value drops the whole element: a `<textarea t-out="...">`
+  disappears on an empty form unless you write `t-out="value or ''"`.
+- Group-based record rules are OR-ed: a Manager group that implies Technician needs
+  its own `[(1, '=', 1)]` rule to see everything.
+- The portal chatter renders inside a shadow DOM and loads lazily.
 
-## Módulos
+## Layout
 
-- `addons/service_request`: solicitudes de servicio (kanban, lista, formulario,
-  chatter, secuencia SR/0001). Es la base para los 3 ejemplos del portafolio:
-  1. Portal del cliente con subida de archivos (hecho): `/my/requests` lista con
-     filtros y orden, detalle con progreso, archivos, PDF y chatter; formulario
-     de nueva solicitud con validación y hasta 5 archivos de 10 MB. Cada cliente
-     solo ve las solicitudes de su empresa (regla de registro).
-  2. Reportes PDF (QWeb) (hecho)
-  3. Permisos por perfil + bitácora de auditoría (hecho): Technician y Manager con
-     ACL, reglas de registro y candados en el servidor (la vista oculta, el método
-     comprueba). La bitácora `service.request.audit` es de solo lectura para todos,
-     guarda valores legibles y sobrevive al borrado de la solicitud.
+```
+addons/service_request/
+  controllers/portal.py      portal routes: list, detail (+PDF), new request
+  models/                    service.request, work items, audit log
+  report/                    QWeb PDF
+  security/                  groups, record rules, ACLs
+  views/                     backend views, portal templates
+  demo/                      invented company, customers and requests
+scripts/                     reset, PDF rendering, permission checks, screenshots
+```
+
+License: LGPL-3 (as declared in the module manifest).

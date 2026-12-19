@@ -3,7 +3,7 @@
     "version": "19.0.1.3.0",
     "summary": "Track customer service requests from intake to delivery",
     "category": "Services",
-    "author": "[Tu nombre]",
+    "author": "kapaezvi",
     "license": "LGPL-3",
     "depends": ["base", "mail", "portal"],
     "data": [
