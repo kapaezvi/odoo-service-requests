@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_service_request_list" model="ir.ui.view">
+        <field name="name">service.request.list</field>
+        <field name="model">service.request</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="priority" widget="priority"/>
+                <field name="name"/>
+                <field name="customer_id"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="due_date"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'new'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_service_request_kanban" model="ir.ui.view">
+        <field name="name">service.request.kanban</field>
+        <field name="model">service.request</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold"/>
+                            <field name="priority" widget="priority"/>
+                        </div>
+                        <field name="customer_id"/>
+                        <field name="progress" widget="progressbar"/>
+                        <div class="d-flex justify-content-between mt-2">
+                            <field name="due_date"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_service_request_form" model="ir.ui.view">
+        <field name="name">service.request.form</field>
+        <field name="model">service.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" string="Start" type="object" class="btn-primary"
+                            invisible="state != 'new'"/>
+                    <button name="action_done" string="Mark Done" type="object" class="btn-primary"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ('done', 'cancelled')"/>
+                    <button name="%(service_request.action_report_service_request)d" string="Print"
+                            type="action" icon="fa-print"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="customer_id"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="due_date"/>
+                            <field name="priority" widget="priority"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Work Items" name="work_items">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="hours" widget="float_time" sum="Total"/>
+                                    <field name="is_done" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="progress" widget="progressbar"/>
+                            </group>
+                        </page>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_service_request_search" model="ir.ui.view">
+        <field name="name">service.request.search</field>
+        <field name="model">service.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="customer_id"/>
+                <filter name="my_requests" string="My Requests" domain="[('user_id', '=', uid)]"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('new', 'in_progress'))]"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_customer" string="Customer" context="{'group_by': 'customer_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_service_request" model="ir.actions.act_window">
+        <field name="name">Service Requests</field>
+        <field name="res_model">service.request</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <menuitem id="menu_service_request_root" name="Service Requests" sequence="10"/>
+    <menuitem id="menu_service_request" name="Requests" parent="menu_service_request_root"
+              action="action_service_request" sequence="10"/>
+</odoo>

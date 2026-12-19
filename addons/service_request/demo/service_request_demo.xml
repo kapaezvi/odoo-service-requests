@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Datos inventados, solo para capturas del portafolio. -->
+<odoo>
+    <record id="demo_partner_harbor" model="res.partner">
+        <field name="name">Harbor View Dental Group</field>
+        <field name="is_company" eval="True"/>
+        <field name="street">1200 Bayfront Ave</field>
+        <field name="city">Tampa</field>
+        <field name="zip">33602</field>
+        <field name="country_id" ref="base.us"/>
+        <field name="email">office@harborview.example</field>
+        <field name="phone">+1 813-555-0142</field>
+    </record>
+    <record id="demo_partner_pine" model="res.partner">
+        <field name="name">Pine Street Bakery</field>
+        <field name="is_company" eval="True"/>
+        <field name="street">48 Pine St</field>
+        <field name="city">Austin</field>
+        <field name="zip">78701</field>
+        <field name="country_id" ref="base.us"/>
+        <field name="email">hello@pinestreet.example</field>
+    </record>
+    <record id="demo_partner_nova" model="res.partner">
+        <field name="name">Nova Logistics</field>
+        <field name="is_company" eval="True"/>
+        <field name="city">Miami</field>
+        <field name="country_id" ref="base.us"/>
+    </record>
+
+    <record id="demo_request_1" model="service.request">
+        <field name="customer_id" ref="demo_partner_harbor"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="priority">2</field>
+        <field name="state">in_progress</field>
+        <field name="due_date" eval="(DateTime.today() + relativedelta(days=3)).strftime('%Y-%m-%d')"/>
+        <field name="description"><![CDATA[<p>Front desk printers stopped receiving jobs after the network change. Patient intake forms are being filled by hand.</p>]]></field>
+    </record>
+    <record id="demo_request_1_l1" model="service.request.line">
+        <field name="request_id" ref="demo_request_1"/>
+        <field name="name">Diagnose print server connectivity</field>
+        <field name="hours">1.5</field>
+        <field name="is_done" eval="True"/>
+    </record>
+    <record id="demo_request_1_l2" model="service.request.line">
+        <field name="request_id" ref="demo_request_1"/>
+        <field name="name">Reassign static IPs to front desk printers</field>
+        <field name="hours">0.75</field>
+        <field name="is_done" eval="True"/>
+    </record>
+    <record id="demo_request_1_l3" model="service.request.line">
+        <field name="request_id" ref="demo_request_1"/>
+        <field name="name">Update drivers on reception workstations</field>
+        <field name="hours">2.0</field>
+    </record>
+    <record id="demo_request_1_l4" model="service.request.line">
+        <field name="request_id" ref="demo_request_1"/>
+        <field name="name">Test intake form printing end to end</field>
+        <field name="hours">0.5</field>
+    </record>
+
+    <record id="demo_request_2" model="service.request">
+        <field name="customer_id" ref="demo_partner_pine"/>
+        <field name="user_id" ref="base.user_demo"/>
+        <field name="priority">1</field>
+        <field name="state">new</field>
+        <field name="due_date" eval="(DateTime.today() + relativedelta(days=10)).strftime('%Y-%m-%d')"/>
+        <field name="description"><![CDATA[<p>Set up online pre-orders for holiday cakes with pickup time slots.</p>]]></field>
+    </record>
+    <record id="demo_request_2_l1" model="service.request.line">
+        <field name="request_id" ref="demo_request_2"/>
+        <field name="name">Define pickup slots and daily capacity</field>
+        <field name="hours">1.0</field>
+    </record>
+
+    <record id="demo_request_3" model="service.request">
+        <field name="customer_id" ref="demo_partner_nova"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="state">done</field>
+        <field name="description"><![CDATA[<p>Monthly delivery report exported to the shared drive.</p>]]></field>
+    </record>
+    <record id="demo_request_3_l1" model="service.request.line">
+        <field name="request_id" ref="demo_request_3"/>
+        <field name="name">Build delivery report template</field>
+        <field name="hours">3.0</field>
+        <field name="is_done" eval="True"/>
+    </record>
+    <record id="demo_request_3_l2" model="service.request.line">
+        <field name="request_id" ref="demo_request_3"/>
+        <field name="name">Schedule monthly export</field>
+        <field name="hours">1.0</field>
+        <field name="is_done" eval="True"/>
+    </record>
+</odoo>

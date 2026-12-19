@@ -1,0 +1,39 @@
+# Odoo Community local para el portafolio.
+# Nada de aqui tiene relacion con el codigo del trabajo.
+#
+# Arrancar:  docker compose up -d
+# Abrir:     http://localhost:8069
+# Parar:     docker compose down
+# Logs:      docker compose logs -f odoo
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  odoo:
+    image: odoo:19
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ./addons:/mnt/extra-addons
+    # --dev=reload,xml: recarga Python y vistas al guardar, sin reiniciar
+    command: ["--dev=reload,xml"]
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  odoo-data:

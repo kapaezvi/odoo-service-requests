@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_service_request" model="ir.actions.report">
+        <field name="name">Service Request Summary</field>
+        <field name="model">service.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">service_request.report_service_request</field>
+        <field name="report_file">service_request.report_service_request</field>
+        <field name="print_report_name">'Service Request - %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_service_request"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- wkhtmltopdf no soporta flex ni gap: todo el layout va con tablas. -->
+    <template id="report_service_request_document">
+        <t t-call="web.external_layout">
+            <t t-set="state_colors" t-value="{'new': '#3B82F6', 'in_progress': '#F59E0B', 'done': '#10B981', 'cancelled': '#9CA3AF'}"/>
+            <t t-set="priority_labels" t-value="{'0': 'Normal', '1': 'High', '2': 'Urgent'}"/>
+            <div class="page o_sr" style="font-size: 13px;">
+                <!-- El layout de Odoo pone borde a toda tabla; aqui solo lo llevan las que lo piden. -->
+                <style>
+                    .o_sr table, .o_sr thead, .o_sr tbody, .o_sr tfoot, .o_sr tr, .o_sr td, .o_sr th { border: 0 !important; }
+                    .o_sr .sr-box { border: 1px solid #E5E7EB !important; }
+                    .o_sr .sr-items th { border-bottom: 2px solid #111827 !important; padding: 6px 8px; }
+                    .o_sr .sr-items td { border-bottom: 1px solid #E5E7EB !important; padding: 6px 8px; }
+                    .o_sr .sr-items tr.sr-total td { border-bottom: 0 !important; border-top: 2px solid #111827 !important; }
+                    .o_sr .sr-sign td.sig { border-top: 1px solid #111827 !important; }
+                </style>
+
+                <table style="width: 100%; margin-bottom: 18px;">
+                    <tr>
+                        <td style="vertical-align: bottom;">
+                            <div style="font-size: 11px; color: #6B7280; text-transform: uppercase; letter-spacing: 1px;">Service Request</div>
+                            <div style="font-size: 26px; font-weight: bold;" t-out="o.name"/>
+                        </td>
+                        <td style="text-align: right; vertical-align: bottom;">
+                            <span t-attf-style="background-color: {{ state_colors.get(o.state) }}; color: #fff; padding: 5px 14px; border-radius: 12px; font-weight: bold; font-size: 12px;">
+                                <t t-out="dict(o._fields['state'].selection).get(o.state)"/>
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 22px;">
+                    <tr>
+                        <td class="sr-box" style="width: 50%; vertical-align: top; padding: 12px; background-color: #F9FAFB;">
+                            <div style="font-size: 11px; color: #6B7280; text-transform: uppercase; margin-bottom: 4px;">Customer</div>
+                            <div t-field="o.customer_id"
+                                 t-options="{'widget': 'contact', 'fields': ['name', 'address', 'phone', 'email'], 'no_marker': True}"/>
+                        </td>
+                        <td class="sr-box" style="width: 50%; vertical-align: top; padding: 12px;">
+                            <table style="width: 100%;">
+                                <tr>
+                                    <td style="color: #6B7280; padding: 3px 0;">Assigned To</td>
+                                    <td style="text-align: right; padding: 3px 0;" t-out="o.user_id.name or '-'"/>
+                                </tr>
+                                <tr>
+                                    <td style="color: #6B7280; padding: 3px 0;">Due Date</td>
+                                    <td style="text-align: right; padding: 3px 0;">
+                                        <span t-if="o.due_date" t-field="o.due_date"/>
+                                        <span t-else="">-</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="color: #6B7280; padding: 3px 0;">Priority</td>
+                                    <td style="text-align: right; padding: 3px 0;" t-out="priority_labels.get(o.priority)"/>
+                                </tr>
+                                <tr>
+                                    <td style="color: #6B7280; padding: 3px 0;">Opened</td>
+                                    <td style="text-align: right; padding: 3px 0;"><span t-field="o.create_date" t-options="{'widget': 'date'}"/></td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+                <h5 style="margin-bottom: 8px;">Work Items</h5>
+                <table class="sr-items" style="width: 100%; margin-bottom: 10px; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background-color: #F3F4F6;">
+                            <th style="width: 6%;">#</th>
+                            <th style="text-align: left;">Description</th>
+                            <th style="width: 14%; text-align: right;">Hours</th>
+                            <th style="width: 14%; text-align: center;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o.line_ids" t-as="line">
+                            <td style="color: #9CA3AF;" t-out="line_index + 1"/>
+                            <td t-out="line.name"/>
+                            <td style="text-align: right;"><span t-field="line.hours" t-options="{'widget': 'float_time'}"/></td>
+                            <td style="text-align: center;">
+                                <span t-if="line.is_done" style="color: #10B981; font-weight: bold;">Done</span>
+                                <span t-else="" style="color: #9CA3AF;">Pending</span>
+                            </td>
+                        </tr>
+                        <tr t-if="not o.line_ids">
+                            <td colspan="4" style="text-align: center; color: #9CA3AF; padding: 14px;">No work items yet.</td>
+                        </tr>
+                    </tbody>
+                    <tfoot t-if="o.line_ids">
+                        <tr class="sr-total" style="font-weight: bold;">
+                            <td/>
+                            <td>Total</td>
+                            <td style="text-align: right;"><span t-field="o.total_hours" t-options="{'widget': 'float_time'}"/></td>
+                            <td/>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <table t-if="o.line_ids" style="width: 100%; margin-bottom: 22px;">
+                    <tr>
+                        <td style="width: 18%; color: #6B7280;">Progress</td>
+                        <td>
+                            <div style="background-color: #E5E7EB; height: 10px; border-radius: 5px;">
+                                <div t-attf-style="background-color: #10B981; height: 10px; border-radius: 5px; width: {{ int(o.progress) }}%;"/>
+                            </div>
+                        </td>
+                        <td style="width: 10%; text-align: right; font-weight: bold;"><t t-out="int(o.progress)"/>%</td>
+                    </tr>
+                </table>
+
+                <div t-if="not is_html_empty(o.description)" style="margin-bottom: 26px;">
+                    <h5 style="margin-bottom: 8px;">Description</h5>
+                    <div style="padding: 10px 12px; border-left: 3px solid #E5E7EB;" t-field="o.description"/>
+                </div>
+
+                <table class="sr-sign" style="width: 100%; margin-top: 50px; page-break-inside: avoid;">
+                    <tr>
+                        <td class="sig" style="width: 45%; padding-top: 6px; color: #6B7280;">Technician signature</td>
+                        <td style="width: 10%;"/>
+                        <td class="sig" style="width: 45%; padding-top: 6px; color: #6B7280;">Customer signature</td>
+                    </tr>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_service_request">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="service_request.report_service_request_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>

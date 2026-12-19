@@ -1,0 +1,59 @@
+# Odoo Portfolio
+
+Odoo 19 Community local para construir los ejemplos del portafolio de Upwork.
+Separado por completo del código del trabajo: aquí no se copia nada de él.
+
+## Arrancar
+
+1. Abrir Docker Desktop y esperar a que diga "Engine running".
+2. En esta carpeta:
+   ```
+   docker compose up -d
+   ```
+3. Abrir http://localhost:8069
+
+La base `portfolio` ya existe, con datos demo y el módulo instalado.
+Usuario local: `admin` / contraseña `admin` (solo vive en esta computadora;
+si algún día la expones a internet, cámbiala primero).
+
+Recrear la base desde cero (borra todo lo que tenga):
+```
+docker compose exec -T db dropdb -U odoo --force portfolio
+docker compose exec -T odoo odoo -d portfolio -i service_request --with-demo --stop-after-init --db_host=db --db_user=odoo --db_password=odoo --http-port=8070
+```
+
+Para un módulo nuevo: activar el modo desarrollador
+(http://localhost:8069/odoo?debug=1) → Apps → **Update Apps List**.
+
+## Día a día
+
+| Acción | Comando |
+|---|---|
+| Parar | `docker compose down` |
+| Ver logs | `docker compose logs -f odoo` |
+| Actualizar el módulo tras cambiar campos | `docker compose exec odoo odoo -u service_request -d portfolio --stop-after-init --db_host=db --db_user=odoo --db_password=odoo` y luego `docker compose restart odoo` |
+| Borrar todo y empezar de cero | `docker compose down -v` |
+
+Python y vistas se recargan solos al guardar (`--dev=reload,xml`).
+
+**Ver el PDF sin abrir el navegador:** `.\scripts\render_pdf.ps1 SR/0001`
+actualiza el módulo, reinicia Odoo y deja el PDF en `docs\SR-0001.pdf`.
+
+**Trampas conocidas:**
+- Tras actualizar el módulo desde la terminal hay que reiniciar Odoo
+  (`docker compose restart odoo`): el servidor en marcha no ve los campos nuevos.
+- Si el navegador dice `"service.request"."x" field is undefined` con el servidor
+  ya reiniciado, es la caché de Odoo 19 en el navegador: borrar los datos del sitio
+  localhost:8069 (o abrir en incógnito).
+- Una base creada por terminal guarda `web.base.url` con el puerto de ese comando y
+  el PDF sale sin estilos. Está fijado `report.url = http://localhost:8069`; si se
+  recrea la base hay que volver a ponerlo (Settings → Technical → System Parameters).
+- Tras recrear la base, el primer login da 400 (cookie de la base vieja): repetirlo.
+
+## Módulos
+
+- `addons/service_request`: solicitudes de servicio (kanban, lista, formulario,
+  chatter, secuencia SR/0001). Es la base para los 3 ejemplos del portafolio:
+  1. Portal del cliente con subida de archivos
+  2. Reportes PDF (QWeb)
+  3. Permisos por perfil + bitácora de auditoría
