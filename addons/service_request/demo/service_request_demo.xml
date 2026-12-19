@@ -93,6 +93,18 @@
         <field name="hours">1.0</field>
         <field name="is_done" eval="True"/>
     </record>
+    <!-- Marc Demo (login "demo") es tecnico: ve las suyas y las libres. -->
+    <record id="group_technician" model="res.groups">
+        <field name="user_ids" eval="[(4, ref('base.user_demo'))]"/>
+    </record>
+
+    <record id="demo_request_unassigned" model="service.request">
+        <field name="subject">New laptop setup for reception</field>
+        <field name="customer_id" ref="demo_partner_harbor"/>
+        <field name="user_id" eval="False"/>
+        <field name="priority">1</field>
+    </record>
+
     <!-- Solicitud del cliente del portal (Joel Willis, login "portal") -->
     <record id="demo_request_portal" model="service.request">
         <field name="subject">Wi-Fi drops in the meeting room</field>
