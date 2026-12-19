@@ -16,11 +16,9 @@ La base `portfolio` ya existe, con datos demo y el módulo instalado.
 Usuario local: `admin` / contraseña `admin` (solo vive en esta computadora;
 si algún día la expones a internet, cámbiala primero).
 
-Recrear la base desde cero (borra todo lo que tenga):
-```
-docker compose exec -T db dropdb -U odoo --force portfolio
-docker compose exec -T odoo odoo -d portfolio -i service_request --with-demo --stop-after-init --db_host=db --db_user=odoo --db_password=odoo --http-port=8070
-```
+Cliente del portal de prueba: `portal` / `portal` (Joel Willis) → http://localhost:8069/my/requests
+
+Recrear la base desde cero (borra todo lo que tenga): `.\scripts\reset_db.ps1`
 
 Para un módulo nuevo: activar el modo desarrollador
 (http://localhost:8069/odoo?debug=1) → Apps → **Update Apps List**.
@@ -46,14 +44,18 @@ actualiza el módulo, reinicia Odoo y deja el PDF en `docs\SR-0001.pdf`.
   ya reiniciado, es la caché de Odoo 19 en el navegador: borrar los datos del sitio
   localhost:8069 (o abrir en incógnito).
 - Una base creada por terminal guarda `web.base.url` con el puerto de ese comando y
-  el PDF sale sin estilos. Está fijado `report.url = http://localhost:8069`; si se
-  recrea la base hay que volver a ponerlo (Settings → Technical → System Parameters).
+  el PDF sale sin estilos. `reset_db.ps1` ya fija `report.url = http://localhost:8069`.
+- El chatter del portal vive en un shadow DOM y carga tarde: en pruebas automáticas
+  no se encuentra con selectores normales.
 - Tras recrear la base, el primer login da 400 (cookie de la base vieja): repetirlo.
 
 ## Módulos
 
 - `addons/service_request`: solicitudes de servicio (kanban, lista, formulario,
   chatter, secuencia SR/0001). Es la base para los 3 ejemplos del portafolio:
-  1. Portal del cliente con subida de archivos
-  2. Reportes PDF (QWeb)
+  1. Portal del cliente con subida de archivos (hecho): `/my/requests` lista con
+     filtros y orden, detalle con progreso, archivos, PDF y chatter; formulario
+     de nueva solicitud con validación y hasta 5 archivos de 10 MB. Cada cliente
+     solo ve las solicitudes de su empresa (regla de registro).
+  2. Reportes PDF (QWeb) (hecho)
   3. Permisos por perfil + bitácora de auditoría

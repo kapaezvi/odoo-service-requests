@@ -28,6 +28,7 @@
     </record>
 
     <record id="demo_request_1" model="service.request">
+        <field name="subject">Front desk printers not working</field>
         <field name="customer_id" ref="demo_partner_harbor"/>
         <field name="user_id" ref="base.user_admin"/>
         <field name="priority">2</field>
@@ -59,6 +60,7 @@
     </record>
 
     <record id="demo_request_2" model="service.request">
+        <field name="subject">Online pre-orders for holiday cakes</field>
         <field name="customer_id" ref="demo_partner_pine"/>
         <field name="user_id" ref="base.user_demo"/>
         <field name="priority">1</field>
@@ -73,6 +75,7 @@
     </record>
 
     <record id="demo_request_3" model="service.request">
+        <field name="subject">Monthly delivery report</field>
         <field name="customer_id" ref="demo_partner_nova"/>
         <field name="user_id" ref="base.user_admin"/>
         <field name="state">done</field>
@@ -89,5 +92,26 @@
         <field name="name">Schedule monthly export</field>
         <field name="hours">1.0</field>
         <field name="is_done" eval="True"/>
+    </record>
+    <!-- Solicitud del cliente del portal (Joel Willis, login "portal") -->
+    <record id="demo_request_portal" model="service.request">
+        <field name="subject">Wi-Fi drops in the meeting room</field>
+        <field name="customer_id" ref="base.partner_demo_portal"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="state">in_progress</field>
+        <field name="source">portal</field>
+        <field name="due_date" eval="(DateTime.today() + relativedelta(days=5)).strftime('%Y-%m-%d')"/>
+        <field name="description"><![CDATA[<p>Video calls disconnect every few minutes in the main meeting room.</p>]]></field>
+    </record>
+    <record id="demo_request_portal_l1" model="service.request.line">
+        <field name="request_id" ref="demo_request_portal"/>
+        <field name="name">Site survey of access point coverage</field>
+        <field name="hours">1.0</field>
+        <field name="is_done" eval="True"/>
+    </record>
+    <record id="demo_request_portal_l2" model="service.request.line">
+        <field name="request_id" ref="demo_request_portal"/>
+        <field name="name">Install second access point</field>
+        <field name="hours">2.0</field>
     </record>
 </odoo>

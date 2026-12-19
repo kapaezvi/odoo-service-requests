@@ -32,6 +32,7 @@
                         <td style="vertical-align: bottom;">
                             <div style="font-size: 11px; color: #6B7280; text-transform: uppercase; letter-spacing: 1px;">Service Request</div>
                             <div style="font-size: 26px; font-weight: bold;" t-out="o.name"/>
+                            <div t-if="o.subject" style="font-size: 15px; color: #374151;" t-out="o.subject"/>
                         </td>
                         <td style="text-align: right; vertical-align: bottom;">
                             <span t-attf-style="background-color: {{ state_colors.get(o.state) }}; color: #fff; padding: 5px 14px; border-radius: 12px; font-weight: bold; font-size: 12px;">

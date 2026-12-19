@@ -4,11 +4,17 @@ from odoo import api, fields, models
 class ServiceRequest(models.Model):
     _name = "service.request"
     _description = "Service Request"
-    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _inherit = ["portal.mixin", "mail.thread", "mail.activity.mixin"]
     _order = "priority desc, id desc"
+    # Los clientes del portal solo tienen lectura, pero deben poder escribir en el chatter.
+    _mail_post_access = "read"
 
     name = fields.Char(
         string="Reference", required=True, copy=False, readonly=True, default="New"
+    )
+    subject = fields.Char(tracking=True)
+    source = fields.Selection(
+        [("internal", "Internal"), ("portal", "Customer Portal")], default="internal", readonly=True
     )
     customer_id = fields.Many2one("res.partner", string="Customer", required=True, tracking=True)
     user_id = fields.Many2one(
@@ -49,6 +55,15 @@ class ServiceRequest(models.Model):
             if vals.get("name", "New") == "New":
                 vals["name"] = self.env["ir.sequence"].next_by_code("service.request") or "New"
         return super().create(vals_list)
+
+    def _compute_access_url(self):
+        super()._compute_access_url()
+        for request in self:
+            request.access_url = f"/my/requests/{request.id}"
+
+    def _get_report_base_filename(self):
+        self.ensure_one()
+        return f"Service Request - {self.name.replace('/', '-')}"
 
     def _group_expand_states(self, states, domain):
         return [key for key, _label in self._fields["state"].selection]
