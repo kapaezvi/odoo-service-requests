@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- Marca inventada para el portafolio. Se convierte a PNG con scripts\brand\render_logo.ps1 -->
+<html>
+<head>
+<style>
+  html, body { margin: 0; background: transparent; }
+  body { font-family: "Segoe UI", Arial, sans-serif; }
+  .logo { display: inline-flex; align-items: center; gap: 18px; padding: 16px 20px; }
+  .mark {
+    width: 88px; height: 88px; border-radius: 22px;
+    background: linear-gradient(135deg, #0EA5A4 0%, #0F766E 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .word { line-height: 1; }
+  .word b { display: block; font-size: 46px; color: #0F172A; letter-spacing: -1px; }
+  .word span { display: block; font-size: 17px; color: #0F766E; letter-spacing: 4px; text-transform: uppercase; margin-top: 6px; }
+  body.icon .logo { padding: 0; }
+  body.icon .mark { width: 256px; height: 256px; border-radius: 56px; }
+  body.icon .mark svg { width: 150px; height: 150px; }
+  body.icon .word { display: none; }
+</style>
+</head>
+<body>
+  <div class="logo">
+    <div class="mark">
+      <!-- Rayo: "brightline" -->
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none">
+        <path d="M13.5 2 5 13.5h6L10 22l9-12h-6.2L13.5 2Z" fill="#FFFFFF"/>
+      </svg>
+    </div>
+    <div class="word"><b>Brightline</b><span>Field Services</span></div>
+  </div>
+  <script>if (location.hash === '#icon') document.body.className = 'icon';</script>
+</body>
+</html>

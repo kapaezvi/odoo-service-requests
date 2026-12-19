@@ -134,7 +134,7 @@
             </div>
 
             <div class="mt-4">
-                <h5>Messages</h5>
+                <h5 class="mb-3">Messages</h5>
                 <t t-call="portal.message_thread">
                     <t t-set="object" t-value="service_request"/>
                     <t t-set="token" t-value="service_request.access_token"/>
@@ -161,7 +161,7 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold" for="description">What do you need?</label>
                             <textarea id="description" name="description" rows="5" class="form-control"
-                                      placeholder="Tell us what happened and since when" t-out="form.get('description')"/>
+                                      placeholder="Tell us what happened and since when" t-out="form.get('description') or ''"/>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold" for="priority">Priority</label>

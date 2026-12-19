@@ -34,6 +34,9 @@ class ServiceRequestAudit(models.Model):
 
     @api.model
     def _log(self, requests, action, field_label=False, old_value=False, new_value=False):
+        # Al instalar el modulo (datos demo) no hay nadie a quien auditar.
+        if self.env.context.get("install_mode"):
+            return self.browse()
         vals = [{
             "request_id": req.id if req.exists() else False,
             "request_ref": req.name,

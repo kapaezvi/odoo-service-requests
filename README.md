@@ -3,6 +3,19 @@
 Odoo 19 Community local para construir los ejemplos del portafolio de Upwork.
 Separado por completo del código del trabajo: aquí no se copia nada de él.
 
+## Capturas
+
+Empresa y clientes inventados (Brightline Field Services). Se regeneran con
+`.\scripts\screenshots.ps1`: base limpia + un día de actividad simulada + 9 capturas.
+
+| | |
+|---|---|
+| ![Kanban](docs/screenshots/01-backend-kanban.png) | ![Form](docs/screenshots/02-backend-form.png) |
+| ![Audit tab](docs/screenshots/03-backend-audit-tab.png) | ![Audit log](docs/screenshots/04-audit-log.png) |
+| ![PDF](docs/screenshots/05-pdf-report.png) | ![Technician](docs/screenshots/06-technician-view.png) |
+| ![Portal list](docs/screenshots/07-portal-list.png) | ![Portal detail](docs/screenshots/08-portal-detail.png) |
+| ![Portal new request](docs/screenshots/09-portal-new-request.png) | |
+
 ## Arrancar
 
 1. Abrir Docker Desktop y esperar a que diga "Engine running".
